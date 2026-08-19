@@ -1,2 +1,2 @@
 # newton-practice
-this is practise for workshop
+This repository contains a basic implementation of Newton's method.
