@@ -58,7 +58,7 @@ def optimize(x0, f, tol=1e-6, max_iter=100):
         first_deriv = first_derivative(f, x)
         second_deriv = second_derivative(f, x)
 
-        # Stop criterion
+        # Stopping criterion
         if abs(second_deriv) < 1e-12:
             return {
                 "x": x,
