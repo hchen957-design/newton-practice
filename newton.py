@@ -1,3 +1,5 @@
+import numbers
+import warnings
 def first_derivative(f, x, eps=1e-5):
     """Approximate the first derivative of a function.
     Parameters
@@ -35,33 +37,52 @@ def second_derivative(f, x, eps=1e-5):
     return (f(x + eps) - 2 * f(x) + f(x - eps)) / eps**2
 
 
-def optimize(x0, f, tol=1e-6):
-    """Minimize a univariate function using Newton's method.
-    Parameters
-    ----------
-    x0 : float
-        Starting value for the optimization.
-    f : callable
-        Function to minimize.
-    tol : float, optional
-        Tolerance used to determine convergence.
+def optimize(x0, f, tol=1e-6, max_iter=100):
+    if not isinstance(x0, numbers.Real):
+        raise TypeError("`x0` must be numeric")
 
-    Returns
-    -------
-    float
-        Approximate location of a local minimum.
-    """
+    if not callable(f):
+        raise TypeError("`f` must be callable")
+
+    if not isinstance(tol, numbers.Real):
+        raise TypeError("`tol` must be numeric")
+
+    if tol <= 0:
+        raise ValueError("`tol` must be positive")
+
     x = x0
 
-    while True:
+    for iteration in range(max_iter):
         first_deriv = first_derivative(f, x)
         second_deriv = second_derivative(f, x)
 
-        # Take a Newton step using the numerical derivatives.
+        if abs(second_deriv) < 1e-12:
+            return {
+                "x": x,
+                "success": False,
+                "message": "Second derivative is too close to zero.",
+            }
+
         x_new = x - first_deriv / second_deriv
 
-        # Stop when successive estimates are sufficiently close.
+        if f(x_new) > f(x):
+            warnings.warn(
+                "Newton step increased the objective function.",
+                UserWarning,
+            )
+
         if abs(x_new - x) < tol:
-            return x_new
+            return {
+                "x": x_new,
+                "success": True,
+                "message": "Optimization converged.",
+            }
 
         x = x_new
+
+    return {
+        "x": x,
+        "success": False,
+        "message": "Maximum number of iterations reached.",
+    }
+        
