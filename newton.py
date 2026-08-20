@@ -38,6 +38,8 @@ def second_derivative(f, x, eps=1e-5):
 
 
 def optimize(x0, f, tol=1e-6, max_iter=100):
+    """Perform multivariate Newton's method for optimization."""
+    
     if not isinstance(x0, numbers.Real):
         raise TypeError("`x0` must be numeric")
 
@@ -56,6 +58,7 @@ def optimize(x0, f, tol=1e-6, max_iter=100):
         first_deriv = first_derivative(f, x)
         second_deriv = second_derivative(f, x)
 
+        # Stop criterion
         if abs(second_deriv) < 1e-12:
             return {
                 "x": x,
